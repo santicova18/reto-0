@@ -37,3 +37,6 @@ ruff check app.py tests
 - Usar consultas SQLite parametrizadas, validacion con `parse_nonnegative_int()` y errores mediante flash.
 - Actualizar `tools.quantity` y `movements` juntos dentro de la transaccion.
 - Usar `url_for()` en plantillas y conservar herencia desde `templates/base.html`.
+
+## Lecciones aprendidas
+- Para crear la primera cuenta de forma segura ante solicitudes concurrentes, usar `BEGIN IMMEDIATE` y volver a comprobar dentro de la transaccion antes de insertar.

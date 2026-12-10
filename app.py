@@ -164,6 +164,10 @@ def create_app(test_config=None):
                 flash("La contraseña debe tener al menos 8 caracteres.", "error")
             else:
                 db = get_db()
+                db.execute("BEGIN IMMEDIATE")
+                if user_count():
+                    db.rollback()
+                    return redirect(url_for("login"))
                 cursor = db.execute(
                     "INSERT INTO users (username, password_hash) VALUES (?, ?)",
                     (username, generate_password_hash(password)),
