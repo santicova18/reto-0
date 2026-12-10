@@ -4,6 +4,7 @@ import sqlite3
 from functools import wraps
 from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import (
     Flask,
     abort,
@@ -16,6 +17,9 @@ from flask import (
     url_for,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
+
+
+load_dotenv()
 
 
 def create_app(test_config=None):
