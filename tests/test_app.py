@@ -32,7 +32,7 @@ def create_account(client):
         client, "/setup", {"username": "taller", "password": "contrasena-segura"}
     )
     assert response.status_code == 200
-    assert "Tu inventario".encode() in response.data
+    assert b"Tu inventario" in response.data
 
 
 def test_first_visit_sets_up_account_and_requires_login(client):
@@ -91,18 +91,18 @@ def test_movements_update_stock_history_and_low_stock_alert(client):
             "min_stock": "2",
         },
     )
-    assert "Herramienta registrada".encode() in response.data
+    assert b"Herramienta registrada" in response.data
 
     response = post_form(
         client,
         "/tools/1/movement",
         {"movement_type": "salida", "quantity": "4", "note": "Trabajo diario"},
     )
-    assert "Stock bajo".encode() in response.data
+    assert b"Stock bajo" in response.data
     assert b">1<" in response.data
 
     detail = client.get("/tools/1")
-    assert "Trabajo diario".encode() in detail.data
+    assert b"Trabajo diario" in detail.data
     assert b"TAL-01" in detail.data
 
 
@@ -123,11 +123,11 @@ def test_rejects_oversized_exit_and_nonpositive_movement(client):
     response = post_form(
         client, "/tools/1/movement", {"movement_type": "salida", "quantity": "3"}
     )
-    assert "existencias suficientes".encode() in response.data
+    assert b"existencias suficientes" in response.data
     response = post_form(
         client, "/tools/1/movement", {"movement_type": "entrada", "quantity": "0"}
     )
-    assert "mayor que cero".encode() in response.data
+    assert b"mayor que cero" in response.data
     detail = client.get("/tools/1")
     assert b"+2" in detail.data
     assert "−3".encode() not in detail.data
@@ -153,4 +153,4 @@ def test_duplicate_tool_code_is_reported(client):
     }
     post_form(client, "/tools/new", tool)
     response = post_form(client, "/tools/new", {**tool, "name": "Otra sierra"})
-    assert "Ya existe una herramienta".encode() in response.data
+    assert b"Ya existe una herramienta" in response.data
