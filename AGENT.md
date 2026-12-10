@@ -41,3 +41,4 @@ ruff check app.py tests
 ## Lecciones aprendidas
 - Para crear la primera cuenta de forma segura ante solicitudes concurrentes, usar `BEGIN IMMEDIATE` y volver a comprobar dentro de la transaccion antes de insertar.
 - Validar en el servidor los limites de longitud definidos en los formularios; no confiar solo en el atributo HTML `maxlength`.
+- Rechazar enteros mayores que `2**63 - 1` antes de enviarlos a SQLite.

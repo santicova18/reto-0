@@ -18,6 +18,8 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+SQLITE_INTEGER_MAX = 2**63 - 1
+
 load_dotenv()
 
 
@@ -125,6 +127,8 @@ def create_app(test_config=None):
             raise ValueError(f"{label} debe ser un número entero.") from None
         if number < 0:
             raise ValueError(f"{label} no puede ser negativo.")
+        if number > SQLITE_INTEGER_MAX:
+            raise ValueError(f"{label} está fuera del rango permitido por SQLite.")
         return number
 
     @app.route("/")
