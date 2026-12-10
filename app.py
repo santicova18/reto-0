@@ -18,6 +18,8 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+SQLITE_INTEGER_MAX = 2**63 - 1
+
 load_dotenv()
 
 
@@ -125,6 +127,8 @@ def create_app(test_config=None):
             raise ValueError(f"{label} debe ser un número entero.") from None
         if number < 0:
             raise ValueError(f"{label} no puede ser negativo.")
+        if number > SQLITE_INTEGER_MAX:
+            raise ValueError(f"{label} está fuera del rango permitido por SQLite.")
         return number
 
     @app.route("/")
@@ -164,6 +168,10 @@ def create_app(test_config=None):
                 flash("La contraseña debe tener al menos 8 caracteres.", "error")
             else:
                 db = get_db()
+                db.execute("BEGIN IMMEDIATE")
+                if user_count():
+                    db.rollback()
+                    return redirect(url_for("login"))
                 cursor = db.execute(
                     "INSERT INTO users (username, password_hash) VALUES (?, ?)",
                     (username, generate_password_hash(password)),
@@ -209,6 +217,8 @@ def create_app(test_config=None):
             min_stock = parse_nonnegative_int(request.form.get("min_stock"), "El mínimo")
             if not name or not code:
                 raise ValueError("El nombre y el código son obligatorios.")
+            if len(name) > 120 or len(code) > 40:
+                raise ValueError("El nombre o el código es demasiado largo.")
             db = get_db()
             cursor = db.execute(
                 """
