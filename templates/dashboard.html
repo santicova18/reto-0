@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Inventario — Taller{% endblock %}
+{% block content %}
+<header class="topbar"><div class="breadcrumb">Taller <span>/</span> <strong>Inventario</strong></div><div class="topbar-date">CONTROL DE HERRAMIENTAS <span class="status-dot"></span></div></header>
+<section class="page-heading">
+  <div><div class="eyebrow">VISTA GENERAL</div><h1>Tu inventario<span class="heading-period">.</span></h1><p>Un vistazo claro a las herramientas de tu taller.</p></div>
+  <a href="#nueva-herramienta" class="button button-primary"><span class="plus">＋</span> Nueva herramienta</a>
+</section>
+<section class="stat-grid" aria-label="Resumen de inventario">
+  <article class="stat-card"><div class="stat-label">HERRAMIENTAS</div><div class="stat-value">{{ stats.tool_count or 0 }}<span class="stat-icon">▦</span></div><div class="stat-foot">Referencias registradas</div></article>
+  <article class="stat-card"><div class="stat-label">EXISTENCIAS TOTALES</div><div class="stat-value">{{ stats.total_quantity or 0 }}<span class="stat-icon">⌗</span></div><div class="stat-foot">Unidades en el inventario</div></article>
+  <article class="stat-card {% if stats.low_count %}stat-warning{% endif %}"><div class="stat-label">STOCK BAJO</div><div class="stat-value">{{ stats.low_count or 0 }}<span class="stat-icon">⌁</span></div><div class="stat-foot">{% if stats.low_count %}Requieren atención{% else %}Todo en niveles saludables{% endif %}</div></article>
+</section>
+{% if stats.low_count %}
+<div class="alert-banner"><span class="alert-symbol">!</span><div><strong>Atención: {{ stats.low_count }} herramienta{{ 's' if stats.low_count != 1 else '' }} con stock bajo</strong><small>Revisa las existencias marcadas para evitar quedarte sin material.</small></div><a href="#lista-herramientas">Ver herramientas <span>→</span></a></div>
+{% endif %}
+<section class="inventory-section" id="lista-herramientas">
+  <div class="section-heading"><div><h2>Herramientas</h2><span class="result-count">{{ tools|length }} resultado{{ 's' if tools|length != 1 else '' }}</span></div>
+    <form class="search-form" method="get" action="{{ url_for('dashboard') }}"><span>⌕</span><input name="q" value="{{ query }}" placeholder="Buscar por nombre, código..." aria-label="Buscar herramientas"><button type="submit">Buscar</button></form>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>HERRAMIENTA</th><th>CÓDIGO</th><th>UBICACIÓN</th><th>EXISTENCIAS</th><th>ESTADO</th><th>MOVIMIENTO</th></tr></thead>
+    <tbody>
+      {% for tool in tools %}
+      <tr>
+        <td><a class="tool-name" href="{{ url_for('tool_detail', tool_id=tool.id) }}"><span class="tool-icon">⌁</span><strong>{{ tool.name }}</strong></a></td>
+        <td><span class="code-chip">{{ tool.code }}</span></td><td class="location-cell">{{ tool.location or '—' }}</td>
+        <td><strong class="quantity">{{ tool.quantity }}</strong><span class="min-label"> / mín. {{ tool.min_stock }}</span></td>
+        <td>{% if tool.quantity <= tool.min_stock %}<span class="badge badge-low"><i></i> Stock bajo</span>{% else %}<span class="badge badge-ok"><i></i> Disponible</span>{% endif %}</td>
+        <td><form class="movement-form" method="post" action="{{ url_for('register_movement', tool_id=tool.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="movement_type" aria-label="Tipo de movimiento"><option value="entrada">Entrada +</option><option value="salida">Salida −</option></select>
+          <input name="quantity" type="number" min="1" required aria-label="Cantidad" placeholder="Cant.">
+          <button type="submit" class="movement-submit" title="Registrar movimiento" aria-label="Registrar movimiento">↵</button>
+        </form></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6"><div class="empty-state"><span>⌁</span><strong>{{ 'No encontramos herramientas' if query else 'Tu inventario empieza aquí' }}</strong><p>{{ 'Prueba con otro término de búsqueda.' if query else 'Registra tu primera herramienta para empezar a llevar el control.' }}</p>{% if not query %}<a class="button button-primary" href="#nueva-herramienta">＋ Añadir herramienta</a>{% endif %}</div></td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+</section>
+<section class="new-tool-section" id="nueva-herramienta">
+  <div><div class="eyebrow">AMPLÍA TU INVENTARIO</div><h2>Registrar herramienta</h2><p>Añade una nueva referencia al control de tu taller.</p></div>
+  <form method="post" action="{{ url_for('create_tool') }}" class="new-tool-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nombre<input name="name" required maxlength="120" placeholder="Ej. Taladro percutor"></label>
+    <label>Código<input name="code" required maxlength="40" placeholder="Ej. TAL-001"></label>
+    <label>Ubicación<input name="location" maxlength="120" placeholder="Ej. Estante A2"></label>
+    <label>Existencias iniciales<input name="quantity" type="number" min="0" value="0" required></label>
+    <label>Stock mínimo<input name="min_stock" type="number" min="0" value="1" required></label>
+    <button class="button button-primary" type="submit">Guardar herramienta <span>→</span></button>
+  </form>
+</section>
+<footer class="page-footer"><span>TALLER / CONTROL DE INVENTARIO</span><span>Pequeños detalles. Gran precisión.</span></footer>
+{% endblock %}

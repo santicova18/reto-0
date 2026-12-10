@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Configurar espacio' if mode == 'setup' else 'Iniciar sesión' }} — Taller{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark">T</span><span>Taller<span class="brand-light"> / control</span></span></a>
+  <div class="eyebrow">{{ 'PRIMEROS PASOS' if mode == 'setup' else 'GESTIÓN DE INVENTARIO' }}</div>
+  <h1>{{ 'Crea tu espacio' if mode == 'setup' else 'Qué bueno verte.' }}</h1>
+  <p class="auth-intro">{{ 'Configura tu cuenta de administrador para empezar a organizar tus herramientas.' if mode == 'setup' else 'Inicia sesión para consultar y actualizar tu inventario.' }}</p>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Usuario</label>
+    <input id="username" name="username" autocomplete="username" required minlength="3" value="{{ request.form.get('username', '') }}" placeholder="Tu usuario">
+    <label for="password">Contraseña</label>
+    <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'setup' else 'current-password' }}" required minlength="{{ 8 if mode == 'setup' else 1 }}" placeholder="{{ 'Mínimo 8 caracteres' if mode == 'setup' else 'Tu contraseña' }}">
+    <button class="button button-primary button-wide" type="submit">{{ 'Crear cuenta y continuar' if mode == 'setup' else 'Iniciar sesión' }} <span>→</span></button>
+  </form>
+  {% if mode == 'setup' %}<div class="secure-note"><span>◇</span> Tu contraseña se almacena de forma segura.</div>{% endif %}
+</section>
+{% endblock %}

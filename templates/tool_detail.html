@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.name }} — Taller{% endblock %}
+{% block content %}
+<header class="topbar"><div class="breadcrumb"><a href="{{ url_for('dashboard') }}">Inventario</a> <span>/</span> <strong>{{ tool.name }}</strong></div></header>
+<section class="page-heading detail-heading"><div><div class="eyebrow">FICHA DE HERRAMIENTA · {{ tool.code }}</div><h1>{{ tool.name }}<span class="heading-period">.</span></h1><p>{{ tool.location or 'Sin ubicación asignada' }}</p></div><a href="{{ url_for('dashboard') }}" class="button button-secondary">← Volver al inventario</a></section>
+<section class="stat-grid detail-stats">
+  <article class="stat-card"><div class="stat-label">EXISTENCIAS ACTUALES</div><div class="stat-value">{{ tool.quantity }}</div><div class="stat-foot">Stock mínimo: {{ tool.min_stock }} unidades</div></article>
+  <article class="stat-card"><div class="stat-label">ESTADO</div><div class="detail-badge">{% if tool.quantity <= tool.min_stock %}<span class="badge badge-low"><i></i> Stock bajo</span>{% else %}<span class="badge badge-ok"><i></i> Disponible</span>{% endif %}</div><div class="stat-foot">Alerta al llegar al mínimo o menos</div></article>
+</section>
+<section class="inventory-section movement-history"><div class="section-heading"><div><h2>Historial de movimientos</h2><span class="result-count">Últimos {{ movements|length }} movimientos</span></div></div>
+  <div class="table-wrap"><table><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>NOTA</th><th>REGISTRADO POR</th><th>FECHA Y HORA</th></tr></thead><tbody>
+  {% for movement in movements %}<tr><td><span class="badge {{ 'badge-ok' if movement.movement_type == 'entrada' else 'badge-out' }}"><i></i>{{ movement.movement_type|capitalize }}</span></td><td><strong class="quantity">{{ '+' if movement.movement_type == 'entrada' else '−' }}{{ movement.quantity }}</strong></td><td class="location-cell">{{ movement.note or '—' }}</td><td>{{ movement.username }}</td><td class="date-cell">{{ movement.created_at }}</td></tr>
+  {% else %}<tr><td colspan="5"><div class="empty-state"><span>↕</span><strong>Sin movimientos todavía</strong><p>Los próximos movimientos aparecerán aquí.</p></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
