@@ -66,26 +66,26 @@ def post_with_csrf(client, url, data):
     )
 
 
-# def test_create_tool_rechaza_longitudes_superiores_a_limite(client):
-#     post_with_csrf(
-#         client,
-#         "/setup",
-#         {"username": "taller", "password": "contrasena-segura"},
-#     )
-#     response = post_with_csrf(
-#         client,
-#         "/tools/new",
-#         {
-#             "name": "N" * 121,
-#             "code": "C" * 41,
-#             "location": "",
-#             "quantity": "1",
-#             "min_stock": "0",
-#         },
-#     )
-#
-#     assert "demasiado largo" in response.text.lower()
-#     assert b"C" * 41 not in response.data
+def test_create_tool_rechaza_longitudes_superiores_a_limite(client):
+    post_with_csrf(
+        client,
+        "/setup",
+        {"username": "taller", "password": "contrasena-segura"},
+    )
+    response = post_with_csrf(
+        client,
+        "/tools/new",
+        {
+            "name": "N" * 121,
+            "code": "C" * 41,
+            "location": "",
+            "quantity": "1",
+            "min_stock": "0",
+        },
+    )
+
+    assert "demasiado largo" in response.text.lower()
+    assert b"C" * 41 not in response.data
 
 
 # def test_create_tool_rechaza_enteros_fuera_del_limite_sqlite(client):

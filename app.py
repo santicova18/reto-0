@@ -213,6 +213,8 @@ def create_app(test_config=None):
             min_stock = parse_nonnegative_int(request.form.get("min_stock"), "El mínimo")
             if not name or not code:
                 raise ValueError("El nombre y el código son obligatorios.")
+            if len(name) > 120 or len(code) > 40:
+                raise ValueError("El nombre o el código es demasiado largo.")
             db = get_db()
             cursor = db.execute(
                 """
